@@ -3,6 +3,7 @@ package natsjetstream
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -255,5 +256,137 @@ func TestProducer_Close_Idempotent(t *testing.T) {
 	}
 	if err := p.Close(); err != nil {
 		t.Fatalf("second Close: %v", err)
+	}
+}
+
+// TestProducer_DelayPush_KVPersisted verifies that DelayPush stores the
+// pending message in a JetStream KV bucket (not in memory).
+func TestProducer_DelayPush_KVPersisted(t *testing.T) {
+	nc, js := dialDefault(t)
+	defer nc.Close()
+
+	subject := "test.js.kv.persist"
+	ensureTestStream(t, js, subject)
+
+	p := newTestProducer(nc, js)
+	defer p.Close()
+
+	msg := mustMsg(t, "kv-persist-test")
+	// Use a large delay so the message stays in KV during the assertion.
+	if err := p.DelayPush(context.Background(), subject, msg, 300); err != nil {
+		t.Fatalf("DelayPush: %v", err)
+	}
+
+	// The KV bucket should exist and contain exactly one entry.
+	bucketName := kvBucketName(subject)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	kv, err := js.KeyValue(ctx, bucketName)
+	if err != nil {
+		t.Fatalf("KeyValue(%s): %v — bucket was not created", bucketName, err)
+	}
+	keys, err := kv.Keys(ctx)
+	if err != nil {
+		t.Fatalf("kv.Keys: %v", err)
+	}
+	if len(keys) == 0 {
+		t.Fatal("expected at least one KV entry for the delayed message")
+	}
+
+	// Verify the key encodes a future delivery timestamp.
+	for _, k := range keys {
+		ts := deliverAtFromKey(k)
+		if ts <= time.Now().Unix() {
+			t.Errorf("key %q has ts %d which is already past", k, ts)
+		}
+	}
+
+	// Cleanup the KV bucket so other test runs start clean.
+	t.Cleanup(func() { _ = js.DeleteKeyValue(ctx, bucketName) })
+}
+
+// TestProducer_DelayPush_KVCleanedUp verifies that KV entries are removed
+// after the delay processor delivers the messages.
+func TestProducer_DelayPush_KVCleanedUp(t *testing.T) {
+	nc, js := dialDefault(t)
+	defer nc.Close()
+
+	subject := "test.js.kv.cleanup"
+	ensureTestStream(t, js, subject)
+
+	received := make(chan struct{}, 1)
+	sub, err := nc.Subscribe(subject, func(_ *gnat.Msg) {
+		select {
+		case received <- struct{}{}:
+		default:
+		}
+	})
+	if err != nil {
+		t.Fatalf("subscribe: %v", err)
+	}
+	defer sub.Unsubscribe()
+
+	p := newTestProducer(nc, js)
+	defer p.Close()
+
+	msg := mustMsg(t, "kv-cleanup-test")
+	if err := p.DelayPush(context.Background(), subject, msg, 2); err != nil {
+		t.Fatalf("DelayPush: %v", err)
+	}
+
+	// Wait for delivery.
+	select {
+	case <-received:
+	case <-time.After(10 * time.Second):
+		t.Fatal("timeout waiting for delayed delivery")
+	}
+
+	// After delivery the KV bucket should be empty.
+	bucketName := kvBucketName(subject)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	kv, err := js.KeyValue(ctx, bucketName)
+	if err != nil {
+		t.Fatalf("KeyValue: %v", err)
+	}
+	keys, err := kv.Keys(ctx)
+	if err == nil && len(keys) > 0 {
+		t.Errorf("expected KV bucket to be empty after delivery, found %d keys", len(keys))
+	}
+
+	t.Cleanup(func() { _ = js.DeleteKeyValue(ctx, bucketName) })
+}
+
+// ── Unit tests for helper functions ──────────────────────────────────────────
+
+func TestKVBucketName(t *testing.T) {
+	cases := []struct {
+		subject string
+		wantPfx string
+	}{
+		{"order.created", "GLUE-DELAY-order-created"},
+		{"order.*", "GLUE-DELAY-order-x"},
+		{"order.>", "GLUE-DELAY-order-x"},
+		{"simple", "GLUE-DELAY-simple"},
+	}
+	for _, c := range cases {
+		got := kvBucketName(c.subject)
+		if got != c.wantPfx {
+			t.Errorf("kvBucketName(%q) = %q, want %q", c.subject, got, c.wantPfx)
+		}
+	}
+}
+
+func TestDeliverAtFromKey(t *testing.T) {
+	ts := int64(1700000000)
+	key := fmt.Sprintf("%020d_%s", ts, "abc")
+	got := deliverAtFromKey(key)
+	if got != ts {
+		t.Errorf("deliverAtFromKey(%q) = %d, want %d", key, got, ts)
+	}
+	if deliverAtFromKey("no-underscore") != 0 {
+		t.Error("expected 0 for key without underscore")
 	}
 }
