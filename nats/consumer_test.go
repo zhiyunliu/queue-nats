@@ -19,12 +19,12 @@ type testTask struct {
 	concurrency int
 }
 
-func (t *testTask) GetQueue() string          { return t.queueName }
-func (t *testTask) GetConcurrency() int       { return t.concurrency }
-func (t *testTask) GetVisibilityTimeout() int { return 0 }
-func (t *testTask) GetBufferSize() int        { return 0 }
-func (t *testTask) GetDisableRetry() bool     { return false }
-func (t *testTask) GetMsgLastId() string      { return "" }
+func (t *testTask) GetQueue() string           { return t.queueName }
+func (t *testTask) GetConcurrency() int        { return t.concurrency }
+func (t *testTask) GetVisibilityTimeout() int  { return 0 }
+func (t *testTask) GetBufferSize() int         { return 0 }
+func (t *testTask) GetDisableRetry() bool      { return false }
+func (t *testTask) GetMsgLastId() string       { return "" }
 func (t *testTask) GetMeta() metadata.Metadata { return nil }
 
 // buildConsumer creates a Consumer ready to use without going through config.
@@ -86,13 +86,12 @@ func TestConsumer_StartAndReceive(t *testing.T) {
 	}
 	defer c.Close()
 
-	// Give subscriptions time to register.
 	time.Sleep(150 * time.Millisecond)
 
 	const count = 3
 	pub := newTestProducer(nc)
 	for i := 0; i < count; i++ {
-		msg := queue.NewMsg(map[string]interface{}{"i": i})
+		msg := mustMsg(t, map[string]interface{}{"i": i})
 		if err := pub.Push(context.Background(), subject, msg); err != nil {
 			t.Fatalf("push %d: %v", i, err)
 		}
@@ -131,7 +130,7 @@ func TestConsumer_Unconsume(t *testing.T) {
 
 	before := atomic.LoadInt32(&received)
 
-	msg := queue.NewMsg("post-unconsume")
+	msg := mustMsg(t, "post-unconsume")
 	data, _ := msg.MarshalBinary()
 	_ = nc.Publish(subject, data)
 	_ = nc.Flush()
@@ -163,7 +162,7 @@ func TestConsumer_NackRecordedError(t *testing.T) {
 	defer c.Close()
 	time.Sleep(150 * time.Millisecond)
 
-	msg := queue.NewMsg("nack-me")
+	msg := mustMsg(t, "nack-me")
 	data, _ := msg.MarshalBinary()
 	_ = nc.Publish(subject, data)
 	_ = nc.Flush()

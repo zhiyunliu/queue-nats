@@ -31,6 +31,16 @@ func newTestProducer(nc *gnat.Conn) *Producer {
 	}
 }
 
+// mustMsg creates a queue.Message, failing the test on error.
+func mustMsg(t *testing.T, obj interface{}) queue.Message {
+	t.Helper()
+	msg, err := queue.NewMsg(obj)
+	if err != nil {
+		t.Fatalf("queue.NewMsg: %v", err)
+	}
+	return msg
+}
+
 func TestProducer_Name(t *testing.T) {
 	nc := dialDefault(t)
 	defer nc.Close()
@@ -57,8 +67,7 @@ func TestProducer_Push(t *testing.T) {
 	defer sub.Unsubscribe()
 	_ = nc.Flush()
 
-	msg := queue.NewMsg(map[string]interface{}{"hello": "world"})
-
+	msg := mustMsg(t, map[string]interface{}{"hello": "world"})
 	if err := p.Push(context.Background(), "test.producer.push", msg); err != nil {
 		t.Fatalf("Push: %v", err)
 	}
@@ -97,7 +106,7 @@ func TestProducer_BatchPush(t *testing.T) {
 
 	msgs := make([]queue.Message, count)
 	for i := range msgs {
-		msgs[i] = queue.NewMsg(map[string]interface{}{"index": i})
+		msgs[i] = mustMsg(t, map[string]interface{}{"index": i})
 	}
 
 	if err := p.BatchPush(context.Background(), "test.producer.batch", msgs...); err != nil {
@@ -133,8 +142,7 @@ func TestProducer_DelayPush_NoDelay(t *testing.T) {
 	defer sub.Unsubscribe()
 	_ = nc.Flush()
 
-	msg := queue.NewMsg("immediate delivery")
-
+	msg := mustMsg(t, "immediate delivery")
 	if err := p.DelayPush(context.Background(), "test.producer.delay0", msg, 0); err != nil {
 		t.Fatalf("DelayPush: %v", err)
 	}
@@ -163,8 +171,7 @@ func TestProducer_DelayPush_WithDelay(t *testing.T) {
 	defer sub.Unsubscribe()
 	_ = nc.Flush()
 
-	msg := queue.NewMsg("delayed message")
-
+	msg := mustMsg(t, "delayed message")
 	start := time.Now()
 	if err := p.DelayPush(context.Background(), "test.producer.delay2", msg, 2); err != nil {
 		t.Fatalf("DelayPush: %v", err)
@@ -172,8 +179,7 @@ func TestProducer_DelayPush_WithDelay(t *testing.T) {
 
 	select {
 	case <-received:
-		elapsed := time.Since(start)
-		if elapsed < 1500*time.Millisecond {
+		if elapsed := time.Since(start); elapsed < 1500*time.Millisecond {
 			t.Errorf("expected delay ≥1.5s, got %v", elapsed)
 		}
 	case <-time.After(10 * time.Second):
@@ -189,7 +195,6 @@ func TestProducer_Close(t *testing.T) {
 	if err := p.Close(); err != nil {
 		t.Fatalf("Close: %v", err)
 	}
-	// Double close must be safe.
 	if err := p.Close(); err != nil {
 		t.Fatalf("second Close: %v", err)
 	}

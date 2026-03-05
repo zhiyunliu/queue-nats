@@ -25,7 +25,7 @@ func TestProcessor_AppendAndDeliver(t *testing.T) {
 	}
 	defer close(done)
 
-	msg := queue.NewMsg("hello delay")
+	msg, _ := queue.NewMsg("hello delay")
 	if err := p.AppendMessage(context.Background(), msg, 1); err != nil {
 		t.Fatalf("AppendMessage: %v", err)
 	}
@@ -55,7 +55,7 @@ func TestProcessor_MultipleMessages(t *testing.T) {
 	defer close(done)
 
 	for i := 0; i < count; i++ {
-		msg := queue.NewMsg(map[string]interface{}{"i": i})
+		msg, _ := queue.NewMsg(map[string]interface{}{"i": i})
 		if err := p.AppendMessage(context.Background(), msg, 1); err != nil {
 			t.Fatalf("AppendMessage[%d]: %v", i, err)
 		}
@@ -91,7 +91,8 @@ func TestProcessor_StopOnDone(t *testing.T) {
 
 	// Append messages after stop — they should never be delivered.
 	for i := 0; i < 3; i++ {
-		_ = p.AppendMessage(context.Background(), queue.NewMsg("after-close"), 1)
+		m, _ := queue.NewMsg("after-close")
+		_ = p.AppendMessage(context.Background(), m, 1)
 	}
 	time.Sleep(3 * time.Second)
 
@@ -116,9 +117,12 @@ func TestProcessor_MinHeapOrdering(t *testing.T) {
 	defer close(done)
 
 	// Push 3 messages with different delays.
-	_ = p.AppendMessage(context.Background(), queue.NewMsg("3s"), 3)
-	_ = p.AppendMessage(context.Background(), queue.NewMsg("1s"), 1)
-	_ = p.AppendMessage(context.Background(), queue.NewMsg("2s"), 2)
+	m3, _ := queue.NewMsg("3s")
+	m1, _ := queue.NewMsg("1s")
+	m2, _ := queue.NewMsg("2s")
+	_ = p.AppendMessage(context.Background(), m3, 3)
+	_ = p.AppendMessage(context.Background(), m1, 1)
+	_ = p.AppendMessage(context.Background(), m2, 2)
 
 	time.Sleep(6 * time.Second)
 

@@ -94,7 +94,7 @@ func TestConsumer_StartAndReceive(t *testing.T) {
 	const count = 3
 	p := newTestProducer(nc, js)
 	for i := 0; i < count; i++ {
-		msg := queue.NewMsg(map[string]interface{}{"i": i})
+		msg := mustMsg(t, map[string]interface{}{"i": i})
 		if err := p.Push(context.Background(), subject, msg); err != nil {
 			t.Fatalf("push %d: %v", i, err)
 		}
@@ -128,7 +128,7 @@ func TestConsumer_Ack(t *testing.T) {
 	defer c.Close()
 	time.Sleep(300 * time.Millisecond)
 
-	msg := queue.NewMsg("ack-test")
+	msg := mustMsg(t, "ack-test")
 	p := newTestProducer(nc, js)
 	if err := p.Push(context.Background(), subject, msg); err != nil {
 		t.Fatalf("push: %v", err)
@@ -166,7 +166,7 @@ func TestConsumer_Nack(t *testing.T) {
 	defer c.Close()
 	time.Sleep(300 * time.Millisecond)
 
-	msg := queue.NewMsg("nack-test")
+	msg := mustMsg(t, "nack-test")
 	p := newTestProducer(nc, js)
 	if err := p.Push(context.Background(), subject, msg); err != nil {
 		t.Fatalf("push: %v", err)
@@ -203,7 +203,7 @@ func TestConsumer_MessageId(t *testing.T) {
 	time.Sleep(300 * time.Millisecond)
 
 	// Publish with explicit message ID header.
-	data, _ := queue.NewMsg("id-test").MarshalBinary()
+	data, _ := mustMsg(t, "id-test").MarshalBinary()
 	_, err := js.PublishMsg(context.Background(), &gnat.Msg{
 		Subject: subject,
 		Data:    data,
@@ -248,7 +248,7 @@ func TestConsumer_RetryCount(t *testing.T) {
 	defer c.Close()
 	time.Sleep(300 * time.Millisecond)
 
-	msg := queue.NewMsg("retry-test")
+	msg := mustMsg(t, "retry-test")
 	p := newTestProducer(nc, js)
 	if err := p.Push(context.Background(), subject, msg); err != nil {
 		t.Fatalf("push: %v", err)
@@ -296,7 +296,7 @@ func TestConsumer_GetMessage(t *testing.T) {
 	time.Sleep(300 * time.Millisecond)
 
 	payload := map[string]interface{}{"key": "value"}
-	msg := queue.NewMsg(payload)
+	msg := mustMsg(t, payload)
 	p := newTestProducer(nc, js)
 	if err := p.Push(context.Background(), subject, msg); err != nil {
 		t.Fatalf("push: %v", err)
@@ -349,7 +349,7 @@ func TestConsumer_Unconsume(t *testing.T) {
 
 	before := atomic.LoadInt32(&received)
 
-	msg := queue.NewMsg("post-unconsume")
+	msg := mustMsg(t, "post-unconsume")
 	p := newTestProducer(nc, js)
 	_ = p.Push(context.Background(), subject, msg)
 

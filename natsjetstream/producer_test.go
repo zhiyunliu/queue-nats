@@ -59,6 +59,16 @@ func newTestProducer(nc *gnat.Conn, js jetstream.JetStream) *Producer {
 	}
 }
 
+// mustMsg creates a queue.Message, failing the test on error.
+func mustMsg(t *testing.T, obj interface{}) queue.Message {
+	t.Helper()
+	msg, err := queue.NewMsg(obj)
+	if err != nil {
+		t.Fatalf("queue.NewMsg: %v", err)
+	}
+	return msg
+}
+
 func TestProducer_Name(t *testing.T) {
 	nc, js := dialDefault(t)
 	defer nc.Close()
@@ -78,7 +88,7 @@ func TestProducer_Push(t *testing.T) {
 	p := newTestProducer(nc, js)
 	defer p.Close()
 
-	msg := queue.NewMsg(map[string]interface{}{"hello": "world"})
+	msg := mustMsg(t, map[string]interface{}{"hello": "world"})
 	if err := p.Push(context.Background(), subject, msg); err != nil {
 		t.Fatalf("Push: %v", err)
 	}
@@ -113,7 +123,7 @@ func TestProducer_BatchPush(t *testing.T) {
 	const count = 5
 	msgs := make([]queue.Message, count)
 	for i := range msgs {
-		msgs[i] = queue.NewMsg(map[string]interface{}{"index": i})
+		msgs[i] = mustMsg(t, map[string]interface{}{"index": i})
 	}
 
 	if err := p.BatchPush(context.Background(), subject, msgs...); err != nil {
@@ -147,7 +157,7 @@ func TestProducer_Push_MessageEncoding(t *testing.T) {
 		Name  string `json:"name"`
 		Value int    `json:"value"`
 	}
-	msg := queue.NewMsg(payload{Name: "test", Value: 42})
+	msg := mustMsg(t, payload{Name: "test", Value: 42})
 	if err := p.Push(context.Background(), subject, msg); err != nil {
 		t.Fatalf("Push: %v", err)
 	}
@@ -181,7 +191,7 @@ func TestProducer_DelayPush_NoDelay(t *testing.T) {
 	p := newTestProducer(nc, js)
 	defer p.Close()
 
-	msg := queue.NewMsg("immediate")
+	msg := mustMsg(t, "immediate")
 	if err := p.DelayPush(context.Background(), subject, msg, 0); err != nil {
 		t.Fatalf("DelayPush: %v", err)
 	}
@@ -219,7 +229,7 @@ func TestProducer_DelayPush_WithDelay(t *testing.T) {
 	}
 	defer sub.Unsubscribe()
 
-	msg := queue.NewMsg("delayed")
+	msg := mustMsg(t, "delayed")
 	start := time.Now()
 	if err := p.DelayPush(context.Background(), subject, msg, 2); err != nil {
 		t.Fatalf("DelayPush: %v", err)

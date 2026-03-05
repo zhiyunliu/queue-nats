@@ -186,7 +186,7 @@
       same "printed page" as the copyright notice for easier
       identification within third-party archives.
 
-   Copyright [yyyy] [name of copyright owner]
+   Copyright 2026 zhiyunliu
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -199,3 +199,92 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+--------------------------------------------------------------------------------
+
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+
+This project incorporates components from the projects listed below.
+
+1. github.com/nats-io/nats.go (Apache License 2.0)
+   Copyright 2012-2024 The NATS Authors
+   https://github.com/nats-io/nats.go/blob/main/LICENSE
+
+2. github.com/nats-io/nkeys (Apache License 2.0)
+   Copyright 2018-2024 The NATS Authors
+   https://github.com/nats-io/nkeys/blob/master/LICENSE
+
+3. github.com/nats-io/nuid (MIT License)
+   Copyright 2015-2024 Apcera Inc.
+   https://github.com/nats-io/nuid/blob/master/LICENSE
+
+4. github.com/orcaman/concurrent-map/v2 (MIT License)
+   Copyright (c) 2014 orcaman
+   https://github.com/orcaman/concurrent-map/blob/master/LICENSE
+
+5. github.com/zhiyunliu/glue (Apache License 2.0)
+   Copyright 2022-2026 zhiyunliu
+   https://github.com/zhiyunliu/glue
+
+6. github.com/zhiyunliu/golibs (Apache License 2.0)
+   Copyright 2022-2026 zhiyunliu
+
+7. github.com/zhiyunliu/stack (Apache License 2.0)
+   Copyright 2022-2026 zhiyunliu
+
+8. github.com/zhiyunliu/xbinding (Apache License 2.0)
+   Copyright 2022-2026 zhiyunliu
+
+9. github.com/zhiyunliu/zerolog (Apache License 2.0)
+   Copyright 2022-2026 zhiyunliu
+
+10. github.com/klauspost/compress (Apache License 2.0 / BSD-3-Clause)
+    Copyright 2019 Klaus Post
+    https://github.com/klauspost/compress/blob/master/LICENSE
+
+11. github.com/google/uuid (BSD 3-Clause License)
+    Copyright 2018 Google Inc.
+    https://github.com/google/uuid/blob/master/LICENSE
+
+12. github.com/imdario/mergo (BSD 3-Clause License)
+    Copyright 2013 Dario Merino
+    https://github.com/imdario/mergo/blob/master/LICENSE
+
+13. github.com/shopspring/decimal (MIT License)
+    Copyright 2015 Spring, Inc.
+    https://github.com/shopspring/decimal/blob/master/LICENSE
+
+14. github.com/go-logr/logr (Apache License 2.0)
+    Copyright 2019 The logr Authors
+    https://github.com/go-logr/logr/blob/master/LICENSE
+
+15. github.com/go-logr/stdr (Apache License 2.0)
+    Copyright 2021 The logr Authors
+    https://github.com/go-logr/stdr/blob/master/LICENSE
+
+16. github.com/mattn/go-colorable (MIT License)
+    Copyright 2016 Yasuhiro Matsumoto
+    https://github.com/mattn/go-colorable/blob/master/LICENSE
+
+17. github.com/mattn/go-isatty (MIT License)
+    Copyright 2017 Yasuhiro Matsumoto
+    https://github.com/mattn/go-isatty/blob/master/LICENSE
+
+18. go.opentelemetry.io/otel (Apache License 2.0)
+    Copyright The OpenTelemetry Authors
+    https://github.com/open-telemetry/opentelemetry-go/blob/main/LICENSE
+
+19. go.opentelemetry.io/auto/sdk (Apache License 2.0)
+    Copyright The OpenTelemetry Authors
+
+20. golang.org/x/crypto (BSD 3-Clause License)
+    Copyright 2009 The Go Authors
+    https://cs.opensource.google/go/x/crypto/+/master:LICENSE
+
+21. golang.org/x/sys (BSD 3-Clause License)
+    Copyright 2009 The Go Authors
+    https://cs.opensource.google/go/x/sys/+/master:LICENSE
+
+22. google.golang.org/protobuf (BSD 3-Clause License)
+    Copyright 2018 The Go Authors
+    https://github.com/protocolbuffers/protobuf-go/blob/master/LICENSE
