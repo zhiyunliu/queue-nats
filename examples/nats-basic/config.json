@@ -1,0 +1,32 @@
+{
+    "app": {
+        "mode": "release"
+    },
+    "queues": {
+        "default": {
+            "proto": "nats",
+            "addr": "nats://default",
+            "delay_interval": 2,
+            "group_name": "nats-basic-group",
+            "deadletter_queue": "demo.deadletter"
+        }
+    },
+    "nats": {
+        "default": {
+            "addrs": ["nats://192.168.1.155:4222"]
+        }
+    },
+    "servers": {
+        "mqcserver": {
+            "config": {
+                "addr": "queues://default",
+                "status": "start"
+            },
+            "tasks": [
+                {"queue": "demo.order",  "service": "/demo/order"},
+                {"queue": "demo.delay",  "service": "/demo/delay"},
+                {"queue": "demo.deadletter", "service": "/demo/deadletter"}
+            ]
+        }
+    }
+}

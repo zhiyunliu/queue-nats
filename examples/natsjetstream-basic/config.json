@@ -1,0 +1,35 @@
+{
+    "app": {
+        "mode": "release"
+    },
+    "queues": {
+        "default": {
+            "proto": "natsjetstream",
+            "addr": "natsjetstream://default",
+            "delay_interval": 2,
+            "group_name": "js-basic-group",
+            "deadletter_queue": "demo.js.deadletter",
+            "concurrency": 3,
+            "ack_wait_seconds": 30,
+            "max_deliver": 5
+        }
+    },
+    "natsjetstream": {
+        "default": {
+            "addrs": ["nats://192.168.1.155:4222"]
+        }
+    },
+    "servers": {
+        "mqcserver": {
+            "config": {
+                "addr": "queues://default",
+                "status": "start"
+            },
+            "tasks": [
+                {"queue": "demo.js.order",      "service": "/demo/order"},
+                {"queue": "demo.js.delay",      "service": "/demo/delay"},
+                {"queue": "demo.js.deadletter", "service": "/demo/deadletter"}
+            ]
+        }
+    }
+}
